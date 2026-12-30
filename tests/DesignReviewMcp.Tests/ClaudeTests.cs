@@ -22,7 +22,7 @@ public sealed class ClaudeTests : IDisposable
     private readonly HttpListener api = new();
     private readonly Dictionary<string, string?> environment = [];
     private readonly Vision vision = new(
-        new Settings { Harness = "Claude", Model = "claude-opus-5-6" },
+        new Settings { Harness = Harness.Claude, Model = "claude-opus-5-6" },
         NullLogger<Vision>.Instance);
 
     private string? authorization;

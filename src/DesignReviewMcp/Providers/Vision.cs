@@ -12,9 +12,10 @@ public sealed partial class Vision(Settings settings, ILogger<Vision> logger) : 
         {
             return settings.Harness switch
             {
-                "Claude" => await AskClaude(prompt, pictures, ct),
-                "Copilot" => await AskCopilot(prompt, pictures, dir.FullName, ct),
-                _ => await AskCodex(prompt, pictures, dir.FullName, ct)
+                Harness.Claude => await AskClaude(prompt, pictures, ct),
+                Harness.Copilot => await AskCopilot(prompt, pictures, dir.FullName, ct),
+                Harness.Codex => await AskCodex(prompt, pictures, dir.FullName, ct),
+                _ => throw new InvalidOperationException("Unknown harness.")
             };
         }
         catch (Exception e) when (e is not (McpException or OperationCanceledException))
@@ -45,9 +46,10 @@ public sealed partial class Vision(Settings settings, ILogger<Vision> logger) : 
         {
             return settings.Harness switch
             {
-                "Claude" => await ProbeClaude(limit.Token),
-                "Copilot" => await ProbeCopilot(limit.Token),
-                _ => await ProbeCodex(limit.Token)
+                Harness.Claude => await ProbeClaude(limit.Token),
+                Harness.Copilot => await ProbeCopilot(limit.Token),
+                Harness.Codex => await ProbeCodex(limit.Token),
+                _ => throw new InvalidOperationException("Unknown harness.")
             };
         }
         catch when (!ct.IsCancellationRequested)
