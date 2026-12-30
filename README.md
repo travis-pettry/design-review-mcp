@@ -29,12 +29,21 @@ The server is stateless. It remembers nothing between calls, so each call carrie
 
 Edit [appsettings.json](src/DesignReviewMcp/appsettings.json) before publishing, or the copy next to the executable after publishing. Restart the MCP after editing. Environment variables with the DESIGN_ prefix and double underscores override nested settings.
 
-| Review.Harness | Review.Model tested | Prerequisite |
+| Review.Harness | Review.Model | Prerequisite |
 | --- | --- | --- |
 | Codex (default) | gpt-6-sol | Sign in with ChatGPT using codex login. Put codex on the client PATH or set Review.CodexPath to the native executable. |
 | Copilot | claude-sonnet-4.6 | Sign in through GitHub Copilot CLI using /login and enable the model on your account. |
+| Claude | claude-opus-5-6 | Sign in to the Claude Console (see below) or set ANTHROPIC_API_KEY. Uses the Claude API, which is billed separately from a claude.ai plan. |
 
-For instance, to select Copilot set both DESIGN_Review__Harness=Copilot and DESIGN_Review__Model=claude-sonnet-4.6 in the MCP client's server environment. Do not put credentials in appsettings. Model access varies by account. Check get_system_status after switching. Unknown or omitted provider limits do not guarantee support. Some vision models allow only one image. Use a model that accepts all inputs. The server never intentionally drops images to fit a limit.
+For instance, to select Copilot set both DESIGN_Review__Harness=Copilot and DESIGN_Review__Model=claude-sonnet-4.6 in the MCP client's server environment. For Claude, set DESIGN_Review__Harness=Claude and DESIGN_Review__Model=claude-opus-5-6, then sign in once:
+
+```powershell
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+Claude uses the official [Anthropic C# SDK](https://github.com/anthropics/anthropic-sdk-csharp). Claude Opus 5.6 requires 30-day data retention on your Claude organization. If a Claude safety classifier declines a review, the API may retry it on another Claude model. Each image can be up to 7.5 MB and 8000 pixels per side.
+
+Do not put credentials in appsettings. Model access varies by account. Check get_system_status after switching. Unknown or omitted provider limits do not guarantee support. Some vision models allow only one image. Use a model that accepts all inputs. The server never intentionally drops images to fit a limit.
 
 ## Tools
 
@@ -80,5 +89,5 @@ Use with trusted local clients. A caller can request any image file readable by 
 
 ## Validation
 
-Run dotnet test -c Release for offline tests, including calls to a real server process over stdio. For a live check, run get_system_status, compare a clean checkout screenshot to one with an overlapping button, then pass the findings, both implementation states and original design to verify_fixes. Correct the overlap and shorten the label in the new capture. Expect Resolved for the overlap and Regression for the shortened label. Repeat with both harnesses. A cropped footer should be Unverifiable. Live calls consume provider usage.
+Run dotnet test -c Release for offline tests, including calls to a real server process over stdio. For a live check, run get_system_status, compare a clean checkout screenshot to one with an overlapping button, then pass the findings, both implementation states and original design to verify_fixes. Correct the overlap and shorten the label in the new capture. Expect Resolved for the overlap and Regression for the shortened label. Repeat with each harness you use. A cropped footer should be Unverifiable. Live calls consume provider usage.
 

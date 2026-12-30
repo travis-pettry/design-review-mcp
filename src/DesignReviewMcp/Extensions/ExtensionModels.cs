@@ -5,7 +5,7 @@ public record ExtensionState(string Package, string? Version, DateTimeOffset? La
 public record Readiness(string Authentication, bool? VisionSupport, int? MaxImages);
 
 public record SystemReport(
-    string Harness,
+    Harness Harness,
     string Model,
     Readiness Provider,
     ExtensionState[] Extensions,

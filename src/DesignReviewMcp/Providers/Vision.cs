@@ -10,15 +10,19 @@ public sealed partial class Vision(Settings settings, ILogger<Vision> logger) : 
         var dir = Directory.CreateTempSubdirectory("design-review-mcp-");
         try
         {
-            return settings.Harness == "Copilot"
-                ? await AskCopilot(prompt, pictures, dir.FullName, ct)
-                : await AskCodex(prompt, pictures, dir.FullName, ct);
+            return settings.Harness switch
+            {
+                Harness.Claude => await AskClaude(prompt, pictures, ct),
+                Harness.Copilot => await AskCopilot(prompt, pictures, dir.FullName, ct),
+                Harness.Codex => await AskCodex(prompt, pictures, dir.FullName, ct),
+                _ => throw new InvalidOperationException("Unknown harness.")
+            };
         }
         catch (Exception e) when (e is not (McpException or OperationCanceledException))
         {
             throw new McpException(
                 $"{settings.Harness} review failed ({e.GetType().Name}). "
-                + "Check CLI installation, login, model access and image limits.");
+                + "Check installation, login, model access and image limits.");
         }
         finally
         {
@@ -40,9 +44,13 @@ public sealed partial class Vision(Settings settings, ILogger<Vision> logger) : 
 
         try
         {
-            return settings.Harness == "Copilot"
-                ? await ProbeCopilot(limit.Token)
-                : await ProbeCodex(limit.Token);
+            return settings.Harness switch
+            {
+                Harness.Claude => await ProbeClaude(limit.Token),
+                Harness.Copilot => await ProbeCopilot(limit.Token),
+                Harness.Codex => await ProbeCodex(limit.Token),
+                _ => throw new InvalidOperationException("Unknown harness.")
+            };
         }
         catch when (!ct.IsCancellationRequested)
         {

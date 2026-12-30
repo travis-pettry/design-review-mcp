@@ -2,7 +2,7 @@ namespace DesignReviewMcp;
 
 public sealed class Settings
 {
-    public string Harness { get; set; } = "Codex";
+    public Harness Harness { get; set; } = Harness.Codex;
     public string Model { get; set; } = "gpt-6-sol";
     public string CodexPath { get; set; } = "codex";
     public int TimeoutSeconds { get; set; } = 180;
@@ -12,7 +12,7 @@ public sealed class Settings
     public ExtensionSpec[] Extensions { get; set; } = [];
 
     public bool Valid() =>
-        Harness is "Codex" or "Copilot"
+        Enum.IsDefined(Harness)
         && !string.IsNullOrWhiteSpace(Model)
         && TimeoutSeconds is > 0 and <= 3600
         && MaxImages is >= 3 and <= 32
