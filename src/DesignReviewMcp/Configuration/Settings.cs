@@ -12,7 +12,7 @@ public sealed class Settings
     public ExtensionSpec[] Extensions { get; set; } = [];
 
     public bool Valid() =>
-        Harness is "Codex" or "Copilot"
+        Harness is "Codex" or "Copilot" or "Claude"
         && !string.IsNullOrWhiteSpace(Model)
         && TimeoutSeconds is > 0 and <= 3600
         && MaxImages is >= 3 and <= 32

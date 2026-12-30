@@ -10,15 +10,18 @@ public sealed partial class Vision(Settings settings, ILogger<Vision> logger) : 
         var dir = Directory.CreateTempSubdirectory("design-review-mcp-");
         try
         {
-            return settings.Harness == "Copilot"
-                ? await AskCopilot(prompt, pictures, dir.FullName, ct)
-                : await AskCodex(prompt, pictures, dir.FullName, ct);
+            return settings.Harness switch
+            {
+                "Claude" => await AskClaude(prompt, pictures, ct),
+                "Copilot" => await AskCopilot(prompt, pictures, dir.FullName, ct),
+                _ => await AskCodex(prompt, pictures, dir.FullName, ct)
+            };
         }
         catch (Exception e) when (e is not (McpException or OperationCanceledException))
         {
             throw new McpException(
                 $"{settings.Harness} review failed ({e.GetType().Name}). "
-                + "Check CLI installation, login, model access and image limits.");
+                + "Check installation, login, model access and image limits.");
         }
         finally
         {
@@ -40,9 +43,12 @@ public sealed partial class Vision(Settings settings, ILogger<Vision> logger) : 
 
         try
         {
-            return settings.Harness == "Copilot"
-                ? await ProbeCopilot(limit.Token)
-                : await ProbeCodex(limit.Token);
+            return settings.Harness switch
+            {
+                "Claude" => await ProbeClaude(limit.Token),
+                "Copilot" => await ProbeCopilot(limit.Token),
+                _ => await ProbeCodex(limit.Token)
+            };
         }
         catch when (!ct.IsCancellationRequested)
         {
