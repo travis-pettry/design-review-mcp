@@ -12,11 +12,11 @@ dotnet test -c Release
 dotnet publish src/DesignReviewMcp -c Release -o artifacts/server
 ```
 
-The Copilot SDK acquires its matching CLI runtime during build. The build needs access to NuGet and GitHub releases. Keep the entire publish directory together. Your MCP client starts and stops the server by running the executable. Use [mcp.example.json](mcp.example.json) for clients that accept an mcpServers object. Adjust the absolute path if you move the server. For Codex, an equivalent client entry is
+The Copilot SDK acquires its matching CLI runtime during build. The build needs access to NuGet and GitHub releases. Keep the entire publish directory together. Your MCP client starts and stops the server by running the executable. Use [mcp.example.json](mcp.example.json) for clients that accept an mcpServers object. Replace C:\path\to\design-review-mcp with the absolute path of your clone. For Codex, an equivalent client entry is
 
 ```toml
 [mcp_servers.design-review-mcp]
-command = 'R:\Code\travis-pettry\Design Comparsion\artifacts\server\DesignReviewMcp.exe'
+command = 'C:\path\to\design-review-mcp\artifacts\server\DesignReviewMcp.exe'
 args = []
 tool_timeout_sec = 210
 ```

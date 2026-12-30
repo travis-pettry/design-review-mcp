@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "design-review-mcp": {
-      "command": "R:\\Code\\travis-pettry\\Design Comparsion\\artifacts\\server\\DesignReviewMcp.exe",
+      "command": "C:\\path\\to\\design-review-mcp\\artifacts\\server\\DesignReviewMcp.exe",
       "args": []
     }
   }
